@@ -1,1 +1,143 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>SOLShomework</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#f5f3ee;--card:#fff;--tx:#1f2430;--mut:#6b7280;--pri:#1d4ed8;--pri2:#e0e7ff;--bd:#e3dfd5;--bad:#b91c1c;--ok:#15803d}
+@media(prefers-color-scheme:dark){:root{--bg:#14161c;--card:#1e222b;--tx:#eceef3;--mut:#9aa3b2;--pri:#7aa2ff;--pri2:#26304d;--bd:#2d3340;--bad:#f87171;--ok:#4ade80;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,sans-serif}
+header{background:var(--card);border-bottom:1px solid var(--bd);padding:12px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+h1{font-size:20px;margin:0;cursor:pointer}h2{margin:.2em 0 .5em}h3{margin:.2em 0}main{max-width:860px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+button,.btn{font:inherit;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:8px 14px;border-radius:9px;cursor:pointer;text-decoration:none;display:inline-block}
+.p{background:var(--pri)!important;color:#fff!important;border-color:var(--pri)!important}.subj{padding:18px 10px;font-weight:600;font-size:17px;background:var(--pri2);border-color:transparent}
+.d{color:var(--bad)}.sm{padding:3px 9px;font-size:13px}
+input,select,textarea{font:inherit;width:100%;padding:9px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);margin:4px 0 10px}
+label{font-size:14px;color:var(--mut)}.mut{color:var(--mut);font-size:14px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tag{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--pri2)}.bad{color:var(--bad)}.ok{color:var(--ok)}.ann{border-left:4px solid var(--pri)}
+.wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px;border-bottom:1px solid var(--bd);text-align:left}
+</style></head><body>
+<header><h1 onclick="A.go('home')">📚 SOLShomework</h1><div class="row" id="nav"></div></header>
+<main id="app">Loading…</main>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,getDoc,setDoc,updateDoc,deleteDoc,collection,onSnapshot,writeBatch,query,where} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
+// ====== 1) // Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
+import { getAnalytics } from "firebase/analytics";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
+
+// Your web app's Firebase configuration
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyAdOfpqc4uTML-uTKoKdXgeAbquyXZcECE",
+  authDomain: "solshomework.firebaseapp.com",
+  projectId: "solshomework",
+  storageBucket: "solshomework.firebasestorage.app",
+  messagingSenderId: "443482617215",
+  appId: "1:443482617215:web:671fb587bd6daeda05564a",
+  measurementId: "G-CBF52Q3LVM"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+const analytics = getAnalytics(app); ======
+const firebaseConfig={apiKey:"PASTE",authDomain:"PASTE",projectId:"PASTE",storageBucket:"PASTE",messagingSenderId:"PASTE",appId:"PASTE"};
+// ==========================================================================================
+const SUBJECTS=[{id:'gemara',n:'Gemara',d:'Talmud study help.'},{id:'mishnayos',n:'Mishnayos',d:'Mishna study aids.'},{id:'chumash',n:'Chumash',d:'Parsha, Rashi and translation.'},{id:'likutei',n:'Likutei Sichos',d:'The Rebbe’s Likutei Sichos.'},{id:'shoroshim',n:'Shoroshim',d:'Hebrew roots practice.'},{id:'math',n:'Math',d:'Math practice and help.'}];
+const MERCAVA={gemara:'https://themercava.com',mishnayos:'https://themercava.com',chumash:'https://themercava.com',likutei:'https://themercava.com',shoroshim:'https://themercava.com',math:'https://themercava.com'}; // put exact subject URLs here
+
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),;
+async function api(n,body){const t=await auth.currentUser?.getIdToken();const r=await fetch("/api/"+n,{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+(t||"")},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||"Request failed");return j}
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const S={fu:null,me:null,adminExists:null,view:'home',arg:'',tab:'assignments',flash:'',assignments:[],announcements:[],submissions:[],users:[],busy:false};
+let unsubs=[];const email=u=>u.trim().toLowerCase().replace(/[^a-z0-9_.-]/g,'')+'@solshomework.app';
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+async function pbk(pw,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(String(pw)),'PBKDF2',false,['deriveBits']);return hex(await crypto.subtle.deriveBits({name:'PBKDF2',salt:new TextEncoder().encode(salt),iterations:100000,hash:'SHA-256'},k,256))}
+const isAdmin=()=>S.me?.role==='admin'&&S.me.status==='active',isStaff=()=>isAdmin()||(S.me?.role==='teacher'&&S.me.status==='active');
+const msg=e=>(e?.code||'').replace('auth/','').replace('functions/','').replace(/-/g,' ')||e.message;
+const A={
+ go(v,a=''){S.view=v;S.arg=a;if(!['x'].includes(v))S.flash='';render();scrollTo(0,0)},
+ tab(t){S.tab=t;render()},
+ async register(f){
+  const kind=f.kind.value,name=f.name.value.trim(),un=f.user.value.trim().toLowerCase().replace(/[^a-z0-9_.-]/g,''),pw=f.pw.value,pin=f.pin.value.trim();
+  if(!name||un.length<3||pw.length<6||!/^\d{4,8}$/.test(pin))return A.say('Fill every field: username 3+ chars, password 6+, PIN 4–8 digits.');
+  try{const c=await createUserWithEmailAndPassword(auth,email(un),pw),uid=c.user.uid,b=writeBatch(db),salt=hex(crypto.getRandomValues(new Uint8Array(12)));
+   const role=kind==='admin'?'admin':kind,status=kind==='teacher'?'pending':'active';
+   if(kind==='admin')b.set(doc(db,'meta','admin'),{uid});
+   b.set(doc(db,'users',uid),{name,username:un,role,status,created:Date.now()});
+   b.set(doc(db,'pins',uid),{salt,hash:await pbk(pin,salt),fails:0});
+   await b.commit();S.adminExists=S.adminExists||kind==='admin';
+  }catch(e){A.say('Could not register: '+msg(e));if(auth.currentUser&&!S.me)auth.currentUser.delete().catch(()=>{})}},
+ async login(f){try{await signInWithEmailAndPassword(auth,email(f.user.value),f.pw.value);A.go('home')}catch(e){A.say('Wrong username or password.')}},
+ logout(){signOut(auth);A.go('home')},
+ async reset(f){if(f.pw.value.length<6)return A.say('New password must be 6+ characters.');
+  try{await api('resetPassword',{username:f.user.value,pin:f.pin.value.trim(),newPassword:f.pw.value});S.view='login';A.say('Password changed — log in now.')}catch(e){A.say(e.message)}},
+ say(m){S.flash=m;render()},
+ async user(uid,act){const u=S.users.find(x=>x.id===uid);if(!u)return;
+  try{if(act==='ban')await updateDoc(doc(db,'users',uid),{status:u.status==='banned'?'active':'banned'});
+   if(act==='approve')await updateDoc(doc(db,'users',uid),{status:'active'});
+   if(act==='admin')await updateDoc(doc(db,'users',uid),{role:u.role==='admin'?'student':'admin'});
+   if(act==='pw'){const r=await api('adminResetPassword',{uid});alert('Temporary password for '+u.username+': '+r.temp+'\nTell them to log in and use it; shown once.')}
+   if(act==='del'&&confirm('Permanently delete '+u.username+'?'))await api('adminDeleteUser',{uid})}catch(e){A.say(msg(e))}},
+ async addAssign(f){if(!f.title.value.trim())return;await setDoc(doc(collection(db,'assignments')),{title:f.title.value.trim(),subject:f.subject.value,details:f.details.value.trim(),due:f.due.value,by:S.me.name,created:Date.now()});f.reset()},
+ async addAnn(f){if(!f.text.value.trim())return;await setDoc(doc(collection(db,'announcements')),{title:f.title.value.trim(),text:f.text.value.trim(),created:Date.now()});f.reset()},
+ async rm(c,id){if(confirm('Delete this?'))try{await deleteDoc(doc(db,c,id))}catch(e){A.say(msg(e))}},
+ async submit(f,aid){const old=S.submissions.find(x=>x.id===aid+'_'+S.fu.uid),files=[...(old?.files||[])];
+  if(!f.work.value.trim()&&!f.file.files.length&&!files.length)return;S.busy=true;render();
+  try{for(const file of f.file.files){if(file.size>4194304)throw new Error(file.name+' is over 4 MB');const t=await auth.currentUser.getIdToken();const up=await fetch('/api/upload?name='+encodeURIComponent(file.name),{method:'POST',headers:{authorization:'Bearer '+t,'content-type':file.type||'application/octet-stream'},body:file});const j=await up.json();if(!up.ok)throw new Error(j.error);files.push({name:file.name,url:j.url})}
+   await setDoc(doc(db,'submissions',aid+'_'+S.fu.uid),{assignment:aid,user:S.fu.uid,name:S.me.name,work:f.work.value.trim(),files,at:Date.now()});S.flash='Homework submitted ✔'}catch(e){S.flash='Upload failed: '+msg(e)}S.busy=false;render()},
+ open(u){if(/^https:\/\//.test(u))window.open(u,'_blank','noopener')}
+};window.A=A;
+// ---------- data ----------
+function stop(){unsubs.forEach(u=>u());unsubs=[]}
+function listen(){stop();const sub=(q,k)=>unsubs.push(onSnapshot(q,s=>{S[k]=s.docs.map(d=>({id:d.id,...d.data()}));render()},()=>{}));
+ sub(collection(db,'announcements'),'announcements');
+ if(S.me.status!=='active')return;
+ sub(collection(db,'assignments'),'assignments');
+ sub(isStaff()?collection(db,'submissions'):query(collection(db,'submissions'),where('user','==',S.fu.uid)),'submissions');
+ if(isAdmin())sub(collection(db,'users'),'users')}
+onAuthStateChanged(auth,async fu=>{stop();l2=0;S.fu=fu;S.me=null;S.submissions=[];S.users=[];
+ try{S.adminExists=(await getDoc(doc(db,'meta','admin'))).exists()}catch(e){}
+ if(!fu){listen0();return render()}
+ unsubs.push(onSnapshot(doc(db,'users',fu.uid),s=>{S.me=s.exists()?s.data():null;if(S.me?.status==='banned'){stop();render();return}listen2();render()}))});
+function listen0(){unsubs.push(onSnapshot(collection(db,'announcements'),s=>{S.announcements=s.docs.map(d=>({id:d.id,...d.data()}));render()},()=>{}))}
+let l2=0;function listen2(){const k=S.me?.role+S.me?.status;if(k===l2)return;l2=k;const keep=unsubs.slice(0,1);unsubs.slice(1).forEach(u=>u());unsubs=keep;
+ const sub=(q,key)=>unsubs.push(onSnapshot(q,s=>{S[key]=s.docs.map(d=>({id:d.id,...d.data()}));render()},()=>{}));
+ sub(collection(db,'announcements'),'announcements');if(S.me?.status!=='active')return;
+ sub(collection(db,'assignments'),'assignments');
+ sub(isStaff()?collection(db,'submissions'):query(collection(db,'submissions'),where('user','==',S.fu.uid)),'submissions');if(isAdmin())sub(collection(db,'users'),'users')}
+// ---------- views ----------
+const fd=t=>t?new Date(t).toLocaleDateString():'';
+const sname=id=>SUBJECTS.find(x=>x.id===id)?.n||'';
+function assignCard(a){const s=S.submissions.find(x=>x.id===a.id+'_'+S.fu?.uid),stu=S.me?.role==='student'&&S.me.status==='active';
+ return `<div class="card"><div class="row"><h3>${esc(a.title)}</h3><span class="tag">${esc(sname(a.subject))}</span>${a.due?`<span class="mut">Due ${esc(a.due)}</span>`:''}</div><p>${esc(a.details)}</p>
+ ${stu?`<form onsubmit="event.preventDefault();A.submit(this,'${esc(a.id)}')"><label>${s?'Submitted '+fd(s.at)+' – update below':'Your answers (optional if you upload a file)'}</label><textarea name="work" rows="3">${esc(s?.work||'')}</textarea>${(s?.files||[]).map(f=>`<div class="row"><a href="#" onclick="event.preventDefault();A.open('${esc(f.url)}')">📎 ${esc(f.name)}</a></div>`).join('')}<label>Upload file(s) – photos, PDF, docs (4 MB max each)</label><input type="file" name="file" multiple><button class="p" ${S.busy?'disabled':''}>${S.busy?'Uploading…':s?'Resubmit':'Submit homework'}</button></form>`:!S.fu?'<p class="mut">Log in to submit.</p>':''}</div>`}
+function vHome(){return S.announcements.sort((a,b)=>b.created-a.created).map(n=>`<div class="card ann"><h3>📢 ${esc(n.title||'Announcement')}</h3><p>${esc(n.text)}</p><span class="mut">${fd(n.created)}</span></div>`).join('')+
+ `<h2>Subjects</h2><div class="grid">${SUBJECTS.map(s=>`<button class="subj" onclick="A.go('subject','${s.id}')">${s.n}</button>`).join('')}</div>`+
+ (S.me?.status==='active'?`<h2 style="margin-top:20px">Latest homework</h2>${[...S.assignments].sort((a,b)=>b.created-a.created).slice(0,5).map(assignCard).join('')||'<p class="mut">None posted yet.</p>'}`:'')}
+function vSubject(){const s=SUBJECTS.find(x=>x.id===S.arg);return `<button onclick="A.go('home')">← Back</button><h2>${s.n}</h2><div class="card"><p>${s.d}</p><a class="btn p" target="_blank" rel="noopener" href="${MERCAVA[s.id]}">Open ${s.n} on themercava.com ↗</a></div><h3>Homework</h3>${S.me?.status==='active'?S.assignments.filter(a=>a.subject===s.id).map(assignCard).join('')||'<p class="mut">None yet.</p>':'<p class="mut">Log in to see homework.</p>'}`}
+function vMine(){return `<h2>My submissions</h2>${S.submissions.map(x=>`<div class="card"><b>${esc(S.assignments.find(a=>a.id===x.assignment)?.title||'(removed)')}</b> <span class="mut">${fd(x.at)}</span><p>${esc(x.work)}</p>${(x.files||[]).map(f=>`<div><a href="#" onclick="event.preventDefault();A.open('${esc(f.url)}')">📎 ${esc(f.name)}</a></div>`).join('')}</div>`).join('')||'<p class="mut">Nothing yet.</p>'}`}
+function auth_(k){const t={login:`<h2>Log in</h2><form onsubmit="event.preventDefault();A.login(this)"><label>Username</label><input name="user" autocomplete="username"><label>Password</label><input name="pw" type="password" autocomplete="current-password"><button class="p">Log in</button> <button type="button" onclick="A.go('register')">Create account</button> <button type="button" onclick="A.go('reset')">Forgot password?</button></form>`,
+ register:`<h2>${S.adminExists===false?'Create the ADMIN account':'Create account'}</h2><form onsubmit="event.preventDefault();A.register(this)">${S.adminExists===false?'<input type="hidden" name="kind" value="admin"><p class="mut">No admin exists yet. This account becomes the admin.</p>':`<label>I am a…</label><select name="kind"><option value="student">Student</option><option value="teacher">Teacher (needs admin approval)</option></select>`}<label>Full name</label><input name="name"><label>Username</label><input name="user" autocomplete="username"><label>Password (6+)</label><input name="pw" type="password" autocomplete="new-password"><label>Reset PIN (4–8 digits – remember it! used if you forget your password)</label><input name="pin" inputmode="numeric" maxlength="8"><button class="p">Register</button> <button type="button" onclick="A.go('login')">I have an account</button></form>`,
+ reset:`<h2>Forgot password</h2><form onsubmit="event.preventDefault();A.reset(this)"><label>Username</label><input name="user"><label>Your reset PIN</label><input name="pin" inputmode="numeric"><label>New password</label><input name="pw" type="password" autocomplete="new-password"><button class="p">Reset password</button> <button type="button" onclick="A.go('login')">Back</button><p class="mut">5 wrong PINs locks it – then ask the admin.</p></form>`};return `<div class="card">${t[k]}</div>`}
+function vStaff(){const adm=isAdmin(),tabs=['assignments','submissions',...(adm?['users','announcements']:[])];let b='';
+ if(S.tab==='assignments')b=`<form class="card" onsubmit="event.preventDefault();A.addAssign(this)"><h3>New homework</h3><label>Title</label><input name="title"><label>Subject</label><select name="subject">${SUBJECTS.map(s=>`<option value="${s.id}">${s.n}</option>`).join('')}</select><label>Details</label><textarea name="details" rows="3"></textarea><label>Due</label><input name="due" type="date"><button class="p">Post</button></form>`+S.assignments.map(a=>`<div class="card row"><b>${esc(a.title)}</b><span class="tag">${esc(sname(a.subject))}</span><button class="sm d" onclick="A.rm('assignments','${esc(a.id)}')">Delete</button></div>`).join('');
+ if(S.tab==='submissions')b=[...S.submissions].sort((a,b)=>b.at-a.at).map(x=>`<div class="card"><b>${esc(x.name)}</b> → ${esc(S.assignments.find(a=>a.id===x.assignment)?.title||'(removed)')} <span class="mut">${fd(x.at)}</span><p>${esc(x.work)}</p>${(x.files||[]).map(f=>`<div><a href="#" onclick="event.preventDefault();A.open('${esc(f.url)}')">📎 ${esc(f.name)}</a></div>`).join('')}<button class="sm d" onclick="A.rm('submissions','${esc(x.id)}')">Delete</button></div>`).join('')||'<p class="mut">No submissions.</p>';
+ if(S.tab==='announcements')b=`<form class="card" onsubmit="event.preventDefault();A.addAnn(this)"><h3>New announcement</h3><label>Title</label><input name="title"><label>Message</label><textarea name="text" rows="3"></textarea><button class="p">Publish</button></form>`+S.announcements.map(n=>`<div class="card row"><b>${esc(n.title||'(none)')}</b><button class="sm d" onclick="A.rm('announcements','${esc(n.id)}')">Delete</button></div>`).join('');
+ if(S.tab==='users'&&adm){const pend=S.users.filter(u=>u.status==='pending').length;b=`${pend?`<div class="card ok">⏳ ${pend} teacher(s) waiting for approval</div>`:''}<div class="card wrap"><table><tr><th>User</th><th>Role</th><th>Status</th><th>Actions</th></tr>${S.users.map(u=>`<tr><td>${esc(u.name)}<br><span class="mut">${esc(u.username)}</span></td><td>${esc(u.role)}</td><td class="${u.status==='active'?'ok':'bad'}">${esc(u.status)}</td><td><div class="row">${u.status==='pending'?`<button class="sm p" onclick="A.user('${u.id}','approve')">Approve</button>`:''}<button class="sm" onclick="A.user('${u.id}','ban')">${u.status==='banned'?'Unban':'Ban'}</button><button class="sm" onclick="A.user('${u.id}','admin')">${u.role==='admin'?'Remove admin':'Make admin'}</button><button class="sm" onclick="A.user('${u.id}','pw')">Reset password</button><button class="sm d" onclick="A.user('${u.id}','del')">Delete</button></div></td></tr>`).join('')}</table></div>`}
+ return `<h2>${adm?'Admin':'Teacher'} panel</h2><div class="row" style="margin-bottom:12px">${tabs.map(t=>`<button class="${t===S.tab?'p':''}" onclick="A.tab('${t}')">${t[0].toUpperCase()+t.slice(1)}</button>`).join('')}</div>${b}`}
+function render(){const m=S.me;
+ $('#nav').innerHTML=S.fu?`<span class="mut">${esc(m?.name||'')} (${esc(m?.role||'')})</span>${m?.role==='student'?'<button onclick="A.go(\'mine\')">My work</button>':''}${isStaff()?'<button onclick="A.go(\'staff\')">⚙ '+(isAdmin()?'Admin':'Teacher')+'</button>':''}<button onclick="A.logout()">Log out</button>`:`<button onclick="A.go('login')">Log in</button><button class="p" onclick="A.go('register')">Register</button>`;
+ let h=S.flash?`<div class="card">${esc(S.flash)}</div>`:'';
+ if(!S.fu){h+=['login','register','reset'].includes(S.view)?auth_(S.view):S.view==='subject'?vSubject():vHome()}
+ else if(!m)h+='<div class="card">Setting up your account…</div>';
+ else if(m.status==='pending')h+='<div class="card"><h2>⏳ Awaiting approval</h2><p>Your teacher account must be approved by the admin before you can use the site.</p></div>';
+ else if(m.status==='banned')h+='<div class="card bad"><h2>Account banned</h2><p>Contact the admin.</p></div>';
+ else h+=S.view==='staff'&&isStaff()?vStaff():S.view==='subject'?vSubject():S.view==='mine'&&m.role==='student'?vMine():vHome();
+ $('#app').innerHTML=h}
+render();
+</script></body></html>
