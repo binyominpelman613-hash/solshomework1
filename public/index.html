@@ -24,28 +24,7 @@ import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase
 import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {getFirestore,doc,getDoc,setDoc,updateDoc,deleteDoc,collection,onSnapshot,writeBatch,query,where} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-// ====== 1) // Import the functions you need from the SDKs you need
-import { initializeApp } from "firebase/app";
-import { getAnalytics } from "firebase/analytics";
-// TODO: Add SDKs for Firebase products that you want to use
-// https://firebase.google.com/docs/web/setup#available-libraries
-
-// Your web app's Firebase configuration
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
-const firebaseConfig = {
-  apiKey: "AIzaSyAdOfpqc4uTML-uTKoKdXgeAbquyXZcECE",
-  authDomain: "solshomework.firebaseapp.com",
-  projectId: "solshomework",
-  storageBucket: "solshomework.firebasestorage.app",
-  messagingSenderId: "443482617215",
-  appId: "1:443482617215:web:671fb587bd6daeda05564a",
-  measurementId: "G-CBF52Q3LVM"
-};
-
-// Initialize Firebase
-const app = initializeApp(firebaseConfig);
-const analytics = getAnalytics(app); ======
-const firebaseConfig={apiKey:"PASTE",authDomain:"PASTE",projectId:"PASTE",storageBucket:"PASTE",messagingSenderId:"PASTE",appId:"PASTE"};
+const firebaseConfig={apiKey:"AIzaSyAdOfpqc4uTML-uTKoKdXgeAbquyXZcECE",authDomain:"solshomework.firebaseapp.com",projectId:"solshomework",storageBucket:"solshomework.firebasestorage.app",messagingSenderId:"443482617215",appId:"1:443482617215:web:671fb587bd6daeda05564a"};
 // ==========================================================================================
 const SUBJECTS=[{id:'gemara',n:'Gemara',d:'Talmud study help.'},{id:'mishnayos',n:'Mishnayos',d:'Mishna study aids.'},{id:'chumash',n:'Chumash',d:'Parsha, Rashi and translation.'},{id:'likutei',n:'Likutei Sichos',d:'The Rebbe’s Likutei Sichos.'},{id:'shoroshim',n:'Shoroshim',d:'Hebrew roots practice.'},{id:'math',n:'Math',d:'Math practice and help.'}];
 const MERCAVA={gemara:'https://themercava.com',mishnayos:'https://themercava.com',chumash:'https://themercava.com',likutei:'https://themercava.com',shoroshim:'https://themercava.com',math:'https://themercava.com'}; // put exact subject URLs here
