@@ -1,0 +1,45 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function me() { return get(/databases/$(db)/documents/users/$(request.auth.uid)).data; }
+    function active() { return request.auth != null && exists(/databases/$(db)/documents/users/$(request.auth.uid)) && me().status == 'active'; }
+    function isAdmin() { return active() && me().role == 'admin'; }
+    function isStaff() { return active() && me().role in ['admin','teacher']; }
+
+    match /meta/{id} {
+      allow read: if true;
+      allow create: if request.auth != null && id == 'admin' && !exists(/databases/$(db)/documents/meta/admin)
+                    && request.resource.data.uid == request.auth.uid;
+    }
+    match /users/{uid} {
+      allow read: if request.auth != null && (request.auth.uid == uid || isAdmin());
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name','username','role','status','created'])
+        && ((request.resource.data.role == 'student' && request.resource.data.status == 'active')
+         || (request.resource.data.role == 'teacher' && request.resource.data.status == 'pending')
+         || (request.resource.data.role == 'admin' && !exists(/databases/$(db)/documents/meta/admin)
+             && getAfter(/databases/$(db)/documents/meta/admin).data.uid == uid));
+      allow update, delete: if isAdmin();
+    }
+    match /pins/{uid} {   // only Cloud Functions may read/update
+      allow create: if request.auth.uid == uid && !exists(/databases/$(db)/documents/pins/$(uid))
+        && request.resource.data.keys().hasOnly(['salt','hash','fails']) && request.resource.data.fails == 0;
+    }
+    match /assignments/{id} {
+      allow read: if active();
+      allow write: if isStaff();
+    }
+    match /announcements/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /submissions/{id} {
+      allow read: if isStaff() || (active() && resource.data.user == request.auth.uid);
+      allow create, update: if active() && me().role == 'student'
+        && request.resource.data.user == request.auth.uid
+        && id == request.resource.data.assignment + '_' + request.auth.uid
+        && request.resource.data.work.size() < 20000;
+      allow delete: if isStaff() || (active() && resource.data.user == request.auth.uid);
+    }
+  }
+}
