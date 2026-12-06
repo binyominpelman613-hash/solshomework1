@@ -24,12 +24,13 @@ import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase
 import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {getFirestore,doc,getDoc,setDoc,updateDoc,deleteDoc,collection,onSnapshot,writeBatch,query,where} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
+// ====== 1) PASTE YOUR FIREBASE CONFIG HERE (Project settings → Your apps → Web app) ======
 const firebaseConfig={apiKey:"AIzaSyAdOfpqc4uTML-uTKoKdXgeAbquyXZcECE",authDomain:"solshomework.firebaseapp.com",projectId:"solshomework",storageBucket:"solshomework.firebasestorage.app",messagingSenderId:"443482617215",appId:"1:443482617215:web:671fb587bd6daeda05564a"};
 // ==========================================================================================
 const SUBJECTS=[{id:'gemara',n:'Gemara',d:'Talmud study help.'},{id:'mishnayos',n:'Mishnayos',d:'Mishna study aids.'},{id:'chumash',n:'Chumash',d:'Parsha, Rashi and translation.'},{id:'likutei',n:'Likutei Sichos',d:'The Rebbe’s Likutei Sichos.'},{id:'shoroshim',n:'Shoroshim',d:'Hebrew roots practice.'},{id:'math',n:'Math',d:'Math practice and help.'}];
 const MERCAVA={gemara:'https://themercava.com',mishnayos:'https://themercava.com',chumash:'https://themercava.com',likutei:'https://themercava.com',shoroshim:'https://themercava.com',math:'https://themercava.com'}; // put exact subject URLs here
 
-const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 async function api(n,body){const t=await auth.currentUser?.getIdToken();const r=await fetch("/api/"+n,{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+(t||"")},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||"Request failed");return j}
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const S={fu:null,me:null,adminExists:null,view:'home',arg:'',tab:'assignments',flash:'',assignments:[],announcements:[],submissions:[],users:[],busy:false};
